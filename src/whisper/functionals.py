@@ -22,7 +22,7 @@ def load_model(path) -> Whisper:
 
 
 def pred_ppg(whisper: Whisper, wavPath, ppgPath):
-    audio = load_audio(wavPath)
+    audio = load_audio(wavPath, sr=16000)
     audln = audio.shape[0]
     ppgln = audln // 320
     audio = pad_or_trim(audio)
@@ -40,7 +40,7 @@ def pred_ppg(whisper: Whisper, wavPath, ppgPath):
 
 
 def pred_ppg_infer(whisper: Whisper, wavPath):
-    audio = load_audio(wavPath)
+    audio = load_audio(wavPath, sr=16000)
     audln = audio.shape[0]
     ppgln = audln // 320
     audio = pad_or_trim(audio)
