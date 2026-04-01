@@ -29,13 +29,11 @@ if __name__ == "__main__":
     if args.mode == "whisper_large_v2":
         model = load_model("checkpoints/whisper/large-v2.pt")
     elif args.mode == "hubert":
-        model = torch.hub.load("bshall/hubert:main", f"hubert_soft").cuda().eval()
+        model = torch.hub.load("bshall/hubert:main", f"hubert_soft").cuda().eval()  # type: ignore
 
     filepaths = list(args.wav_dirpath.glob("**/*.wav"))
     for wav_filepath in tqdm(filepaths, desc="Processing WAV files"):
-        out_filepath = wav_filepath.parent / wav_filepath.name.replace(
-            ".wav", f"_{args.mode}_ppg.npy"
-        )
+        out_filepath = wav_filepath.with_suffix(f".ppg_{args.mode}.npy")
         if out_filepath.exists():
             continue
         if args.mode == "whisper_large_v2":
@@ -45,5 +43,5 @@ if __name__ == "__main__":
             wav = resample(wav, sr, 16000)
             wav = wav.unsqueeze(0).cuda()
             with torch.inference_mode():
-                units = model.units(wav).squeeze().cpu().numpy()
+                units = model.units(wav).squeeze().cpu().numpy()  # type: ignore
             np.save(out_filepath, units)

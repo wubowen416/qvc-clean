@@ -70,9 +70,9 @@ class TextAudioSpeakerLoader(torch.utils.data.Dataset):
         spec = torch.squeeze(spec, 0)
 
         if self.ssl_mode == "whisper_large_v2":
-            weo_filename = filename.replace(".wav", "_whisper_large_v2_ppg.npy")
+            weo_filename = filename.replace(".wav", ".ppg_whisper_large_v2.npy")
         elif self.ssl_mode == "hubert":
-            weo_filename = filename.replace(".wav", "_hubert_ppg.npy")
+            weo_filename = filename.replace(".wav", ".ppg_hubert.npy")
         else:
             raise ValueError(f"Invalid ssl_mode: {self.ssl_mode}")
 
@@ -92,6 +92,16 @@ class TextAudioSpeakerLoader(torch.utils.data.Dataset):
 
     def __len__(self):
         return len(self.audiopaths)
+
+
+class TextAudioSpeakerLoaderWithEL(TextAudioSpeakerLoader):
+    def get_audio(self, filename):
+        _, spec, audio_norm = super().get_audio(filename)
+        # this file name is the file in dataset
+        # we need to load the corresponding el file for it
+        el_filename = filename.replace(".wav", ".el.wav")
+        c_el, *_ = self._get_feature(el_filename)
+        return c_el, spec, audio_norm
 
 
 class TextAudioSpeakerCollate:
